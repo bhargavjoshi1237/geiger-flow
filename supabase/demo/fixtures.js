@@ -1283,6 +1283,55 @@ const NOTIFICATIONS = [
 
 // Keyed "<schema>.<table>" — one lookup serves both the `flow` schema and the
 // shared `public` tables the app reads alongside it.
+// Work the team finished over the last month, thicker toward today, so the Overview's charts climb.
+// Each entry is [title, days since it was finished]; people and labels rotate.
+const SHIPPED_TASKS = [
+  ["Ship the new date picker", 0.1], ["Swap the modal to the v2 dialog", 0.4], ["Cut the settings bundle by a third", 0.7], ["Rebuild the member table", 0.9],
+  ["Add skeletons to the project list", 1.2], ["Port toasts to the new surface tokens", 1.6], ["Keyboard support for the command menu", 1.9], ["Lazy-load the chart library", 2.2],
+  ["Rewrite the empty states", 2.6], ["Unify dropdown spacing", 3.1], ["Move avatars to the image proxy", 3.7], ["Replace the legacy tabs", 4.3],
+  ["Cache project lookups", 5.2], ["Sticky headers on long tables", 6.1], ["Split the editor route", 7.4], ["Retire the old tooltip", 9], ["Inline the critical CSS", 11],
+  ["Document the spacing scale", 13], ["Migrate the billing screen", 16], ["Add print styles to reports", 19], ["Refactor the search index", 23], ["Upgrade the build pipeline", 27],
+].map(([title, done], index) => {
+  const person = PEOPLE[(index * 5 + 3) % PEOPLE.length];
+  return {
+    id: id("task", 101 + index), project_id: PROJECT_ID, title, description: "Shipped and reviewed.", status: "done",
+    priority: ["medium", "high", "low"][index % 3], stage: "review", type: index % 3 === 0 ? "feature" : "task", progress: 100,
+    labels: [["ui"], ["performance"], ["tokens"]][index % 3], assignee_ids: [person.id], parent_link: id("goal", 1 + (index % 5)),
+    start_date: dateIn(-done - 5), due_date: dateIn(-done + 1), deadline_tracking: true, metadata: {},
+    created_by: SAM.id, created_at: daysAgo(done + 6), updated_at: daysAgo(done), deleted_at: null,
+  };
+});
+
+const SOLVED_ISSUES = [
+  ["Search loses focus after the first result", 0.2], ["Avatar stack overlaps on narrow cards", 0.5], ["Dates show in UTC on the timeline", 0.8], ["Drag handle hidden in dark mode", 1.1],
+  ["Export button does nothing on Safari", 1.5], ["Duplicate notifications after a reconnect", 1.8], ["Filter chips wrap off screen", 2.3], ["Slow first load on the board", 2.9],
+  ["Comment box jumps while typing", 3.4], ["Wrong count in the sidebar badge", 4.1], ["Invite email links to the old domain", 5], ["Menu closes when scrolling", 6.3],
+  ["Chart tooltip clipped at the edge", 8], ["Tab order skips the save button", 10], ["Icons blurry at 125% zoom", 14], ["Column widths reset on reload", 18], ["Undo misses bulk edits", 24],
+].map(([title, done], index) => ({
+  id: id("issue", 101 + index), number: 101 + index, project_id: PROJECT_ID, title, description: "Fixed, reviewed and released.", status: "resolved",
+  priority: ["high", "medium", "low"][index % 3], labels: [["ui"], ["regression"], ["a11y"]][index % 3], assignee_ids: [PEOPLE[(index + 1) % PEOPLE.length].id],
+  due_date: dateIn(-done + 1), parent_id: null, metadata: issueMeta({ type: "bug", estimate: `${1 + (index % 4)}h` }),
+  created_by: LENA.id, created_at: daysAgo(done + 4), updated_at: daysAgo(done), deleted_at: null,
+}));
+
+const REACHED_GOALS = [
+  ["Every form passes the contrast check", 0.3], ["First paint under one second", 1.4], ["Dark mode on every screen", 2.7], ["Command menu for the whole workspace", 4.6], ["One icon set across the product", 12],
+].map(([title, done], index) => ({
+  id: id("goal", 101 + index), project_id: PROJECT_ID, objective_id: null, title, description: "Reached and signed off.", status: "completed",
+  owner: PEOPLE[index % PEOPLE.length].name, progress: 100, target_date: dateIn(-done + 2), position: 10 + index,
+  metadata: { keyResults: [], progressSource: "tasks_lists", trackMetric: "tasks_count", target: "dynamic", targetValue: "" },
+  created_by: SAM.id, created_at: daysAgo(done + 30), updated_at: daysAgo(done), deleted_at: null,
+}));
+
+const SHIPPED_LOGS = [
+  ...SHIPPED_TASKS.map((t) => ({ source: "tasks", verb: "Completed task", title: t.title, at: t.updated_at, person: t.assignee_ids[0] })),
+  ...SOLVED_ISSUES.map((i) => ({ source: "issues", verb: "Resolved issue", title: i.title, at: i.updated_at, person: i.assignee_ids[0] })),
+  ...REACHED_GOALS.map((g) => ({ source: "goals", verb: "Reached goal", title: g.title, at: g.updated_at, person: g.created_by })),
+].map((log) => ({
+  level: "info", source: log.source, actor: PEOPLE.find((p) => p.id === log.person).name, message: `${log.verb} "${log.title}"`,
+  days: (Date.now() - new Date(log.at).getTime()) / DAY,
+}));
+
 export const fixtures = {
   "public.projects": [DEMO_PROJECT],
   "public.flow_profiles": PEOPLE.map((person) => ({
@@ -1309,14 +1358,14 @@ export const fixtures = {
 
   "flow.project_members": PROJECT_MEMBERS,
   "flow.objectives": OBJECTIVES,
-  "flow.goals": GOALS,
+  "flow.goals": [...GOALS, ...REACHED_GOALS],
   "flow.milestones": MILESTONES,
-  "flow.issues": ISSUES,
+  "flow.issues": [...ISSUES, ...SOLVED_ISSUES],
   "flow.issue_comments": ISSUE_COMMENTS,
-  "flow.tasks": TASKS,
+  "flow.tasks": [...TASKS, ...SHIPPED_TASKS],
   "flow.task_comments": TASK_COMMENTS,
   "flow.assets": ASSETS,
-  "flow.activity_logs": ACTIVITY_LOGS.map((log, index) => ({
+  "flow.activity_logs": [...ACTIVITY_LOGS, ...SHIPPED_LOGS].map((log, index) => ({
     id: id("log", 1 + index),
     project_id: PROJECT_ID,
     level: log.level,
