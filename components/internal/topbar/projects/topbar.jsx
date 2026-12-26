@@ -28,7 +28,7 @@ export function ProjectTopbar({ label = "Flow", externalLinks = [], onLogoClick 
             <img
               src="/logo1.svg"
               alt=""
-              className="geiger-logo w-7 h-7 -mr-0.5 hover:bg-surface-active rounded-md p-1"
+              className="geiger-logo w-7 h-7 -mr-0.5 p-1"
               onClick={handleLogoClick}
               onError={(e) => {
                 e.currentTarget.style.display = "none";
