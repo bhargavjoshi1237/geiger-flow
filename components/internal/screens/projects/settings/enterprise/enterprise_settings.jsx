@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Badge } from "@geiger/ui";
 import { Button } from "@geiger/ui";
 import { Card } from "@geiger/ui";
@@ -22,6 +22,7 @@ import {
   SettingsList,
 } from "@/components/internal/shared/screen_kit";
 import { useProject } from "@/context/project-context";
+import { showPath } from "@/lib/workspace/navigate";
 import {
   defaultProjectSettings,
   getProjectSettings,
@@ -91,7 +92,6 @@ function formatRelative(value) {
 export function EnterpriseSettingsScreen() {
   const { project } = useProject();
   const projectId = project?.id ?? null;
-  const router = useRouter();
   const pathname = usePathname();
 
   const [enterprise, setEnterprise] = useState({ ...DEFAULT_ENTERPRISE_SETTINGS });
@@ -157,7 +157,7 @@ export function EnterpriseSettingsScreen() {
 
   const goToLogs = () => {
     if (pathname) {
-      router.push(`${pathname}?${encodeURIComponent("Logs")}`, { scroll: false });
+      showPath(`${pathname}?${encodeURIComponent("Logs")}`);
     }
   };
 

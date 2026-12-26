@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +32,7 @@ import {
 import { getUser, invalidateUserCache } from "@/lib/supabase/user";
 import { createClient } from "@/lib/supabase/client";
 import { useOptionalProject } from "@/context/project-context";
+import { openPath } from "@/lib/workspace/navigate";
 import { Button } from "@geiger/ui/button";
 
 const itemBaseStyle =
@@ -43,6 +45,7 @@ export function ProfileDropdown({ children }) {
   const [user, setUser] = useState(null);
   const { theme, setTheme } = useTheme();
   const project = useOptionalProject()?.project ?? null;
+  const router = useRouter();
 
   useEffect(() => {
     getUser().then((u) => {
@@ -162,18 +165,14 @@ export function ProfileDropdown({ children }) {
               <DropdownMenuSeparator className="bg-surface-hover my-1" />
 
               <DropdownMenuGroup>
-                <DropdownMenuItem asChild className={`${itemBaseStyle} ${itemHoverStyle}`}>
-                  <Link href={settingsHref}>
-                    <Settings className="size-4 text-muted-foreground" />
-                    <span>Settings</span>
-                  </Link>
+                <DropdownMenuItem onSelect={() => openPath(router, settingsHref)} className={`${itemBaseStyle} ${itemHoverStyle}`}>
+                  <Settings className="size-4 text-muted-foreground" />
+                  <span>Settings</span>
                 </DropdownMenuItem>
 
-                <DropdownMenuItem asChild className={`${itemBaseStyle} ${itemHoverStyle}`}>
-                  <Link href={securityHref}>
-                    <ShieldCheck className="size-4 text-muted-foreground" />
-                    <span>Security</span>
-                  </Link>
+                <DropdownMenuItem onSelect={() => openPath(router, securityHref)} className={`${itemBaseStyle} ${itemHoverStyle}`}>
+                  <ShieldCheck className="size-4 text-muted-foreground" />
+                  <span>Security</span>
                 </DropdownMenuItem>
               </DropdownMenuGroup>
             </>

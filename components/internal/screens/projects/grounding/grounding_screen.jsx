@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useCallback, useMemo, useState } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useOptionalProject } from "@/context/project-context";
 import { ChatScopeProvider } from "@/lib/chat/scope-context";
+import { showPath } from "@/lib/workspace/navigate";
 import { useUnreadNotifier } from "@/lib/chat/use-unread-notifier";
 import { isDemoMode } from "@/supabase/demo/demo-mode";
 import { ChatRail } from "./chat_rail";
@@ -20,7 +21,6 @@ import { SCREENS } from "./screens";
 // `embedded` is false on that standalone route, where the rail is the only
 // navigation and the pop-out button is pointless.
 export function GroundingScreen({ projectId: projectIdProp = null, embedded = true }) {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const project = useOptionalProject()?.project ?? null;
@@ -42,9 +42,9 @@ export function GroundingScreen({ projectId: projectIdProp = null, embedded = tr
       if (tab === DEFAULT_CHAT_TAB) params.delete(CHAT_TAB_PARAM);
       else params.set(CHAT_TAB_PARAM, tab);
       const query = params.toString();
-      router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+      showPath(query ? `${pathname}?${query}` : pathname);
     },
-    [router, pathname, searchParams],
+    [pathname, searchParams],
   );
 
   // Raises a desktop notification when a message lands while the tab is in the

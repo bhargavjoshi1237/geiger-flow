@@ -25,6 +25,7 @@ import {
 } from "@/components/internal/shared/pagination";
 import FilterDropdown from "@/components/internal/screens/projects/overview/filter_dropdown";
 import { useProject } from "@/context/project-context";
+import { showPath } from "@/lib/workspace/navigate";
 import { createClient } from "@/lib/supabase/client";
 import { isDemoMode, notifyDemoWrite } from "@/supabase/demo/demo-mode";
 import {
@@ -156,7 +157,7 @@ export function GeneralSettingsScreen() {
 
   const goToSettingsTab = (tab) => {
     if (pathname) {
-      router.push(`${pathname}?${encodeURIComponent(tab)}`, { scroll: false });
+      showPath(`${pathname}?${encodeURIComponent(tab)}`);
     }
   };
 

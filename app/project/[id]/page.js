@@ -1,8 +1,8 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useLayoutEffect, useRef, useState } from "react";
 import { use, useCallback } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, FolderX } from "lucide-react";
 import { Button, LoadingScreen, LogoLoading } from "@geiger/ui";
@@ -23,6 +23,7 @@ import {
   createExternalLink,
   softDeleteExternalLink,
 } from "@/features/external_links/actions";
+import { showPath } from "@/lib/workspace/navigate";
 import { toast } from "sonner";
 import "@/addons";
 import { useEffect } from "react";
@@ -32,7 +33,7 @@ function ProjectLayoutContent({ id }) {
   const { enabledAddons } = useAddonRegistry();
   const [externalLinks, setExternalLinks] = useState([]);
   const [linksLoading, setLinksLoading] = useState(true);
-  const router = useRouter();
+  const mainRef = useRef(null);
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -115,14 +116,15 @@ function ProjectLayoutContent({ id }) {
 
   const setCurrentTab = useCallback(
     (tab) => {
-      if (tab === "Overview") {
-        router.push(pathname, { scroll: false });
-      } else {
-        router.push(`${pathname}?${encodeURIComponent(tab)}`, { scroll: false });
-      }
+      showPath(tab === "Overview" ? pathname : `${pathname}?${encodeURIComponent(tab)}`);
     },
-    [router, pathname]
+    [pathname]
   );
+
+  // The scroll area outlives the screens in it, so each tab starts from the top.
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [currentTab]);
 
   const fullBleed = isFullBleedScreen(currentTab, enabledAddons);
 
@@ -184,7 +186,7 @@ function ProjectLayoutContent({ id }) {
           <ProjectSidebar activeTab={currentTab} onTabChange={setCurrentTab} />
           <SidebarInset className="flex-1 flex flex-col h-full bg-transparent overflow-hidden relative border-none">
             <div className="absolute top-0 right-0 w-[500px] h-[300px] bg-foreground/[0.02] blur-[120px] pointer-events-none rounded-full"></div>
-            <main className={`flex-1 relative z-10 w-full min-w-0 [&::-webkit-scrollbar]:hidden [&]:-ms-overflow-style:none [&]:scrollbar-width:none ${fullBleed ? "min-h-0 overflow-hidden p-0" : "overflow-y-auto p-4 md:p-8"}`}>
+            <main ref={mainRef} className={`flex-1 relative z-10 w-full min-w-0 [&::-webkit-scrollbar]:hidden [&]:-ms-overflow-style:none [&]:scrollbar-width:none ${fullBleed ? "min-h-0 overflow-hidden p-0" : "overflow-y-auto p-4 md:p-8"}`}>
               {renderScreen()}
             </main>
           </SidebarInset>

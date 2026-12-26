@@ -58,7 +58,13 @@ export function ProjectSidebar({
   onTabChange = () => {},
   subMenuMode = "dropdown",
 }) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, setOpenMobile } = useSidebar();
+
+  // The frame stays mounted between tabs, so the phone menu has to be closed here.
+  const openTab = (title) => {
+    setOpenMobile(false);
+    onTabChange(title);
+  };
   const { project } = useProject();
   const [activeMenu, setActiveMenu] = useState("main");
   const [expandedItems, setExpandedItems] = useState({});
@@ -117,14 +123,14 @@ export function ProjectSidebar({
                       onClick={(subTitle) => {
                         // A submenu child passes its own title; a leaf passes nothing.
                         if (typeof subTitle === "string" && subTitle) {
-                          onTabChange(subTitle);
+                          openTab(subTitle);
                           return;
                         }
                         if (subMenuMode === "slide" && item.hasSubmenu) {
                           setExpandedItems({});
                           setActiveMenu(item.title.toLowerCase());
                           if (item.title === "Settings") {
-                            onTabChange("General");
+                            openTab("General");
                           }
                           return;
                         }
@@ -138,7 +144,7 @@ export function ProjectSidebar({
                           return;
                         }
                         setExpandedItems({});
-                        onTabChange(item.title);
+                        openTab(item.title);
                       }}
                       badge={item.badge}
                       action={
@@ -185,7 +191,7 @@ export function ProjectSidebar({
                 variant="ghost"
                 onClick={() => {
                   setActiveMenu("main");
-                  onTabChange("Overview");
+                  openTab("Overview");
                 }}
                 className="flex items-center gap-2 text-sidebar-foreground hover:text-foreground transition-colors text-sm font-medium w-full group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:hidden px-2 py-1 rounded-md hover:bg-sidebar-accent"
               >
@@ -197,7 +203,7 @@ export function ProjectSidebar({
                 variant="ghost"
                 onClick={() => {
                   setActiveMenu("main");
-                  onTabChange("Overview");
+                  openTab("Overview");
                 }}
                 className="hidden group-data-[collapsible=icon]:flex items-center justify-center w-full text-sidebar-foreground hover:text-foreground rounded-md hover:bg-sidebar-accent p-1"
               >
@@ -213,7 +219,7 @@ export function ProjectSidebar({
                         key={item.title}
                         title={item.title}
                         isActive={activeTab === item.title}
-                        onClick={() => onTabChange(item.title)}
+                        onClick={() => openTab(item.title)}
                       />
                     ))}
                   </SidebarMenu>

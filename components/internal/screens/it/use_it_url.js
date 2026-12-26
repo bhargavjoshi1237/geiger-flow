@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { showPath } from "@/lib/workspace/navigate";
 
 // The tracker's whole location lives in the query string — `?view=my-issues`,
 // `?view=cycle&cycle=<id>`, `?issue=<id>` — so a refresh or a shared link lands
 // on exactly the same surface. Nothing here pushes a new route.
 export function useItUrl() {
-  const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
 
@@ -28,9 +28,9 @@ export function useItUrl() {
         }
       }
       const query = next.toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+      showPath(query ? `${pathname}?${query}` : pathname, { replace: true });
     },
-    [params, pathname, router],
+    [params, pathname],
   );
 
   // Switching view clears the entity params the previous view owned.
